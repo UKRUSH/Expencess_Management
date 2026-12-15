@@ -1,26 +1,56 @@
 {
-  "name": "expencess_management",
+  "name": "clergy-ledger",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:db": "vitest run tests/integration",
+    "test:watch": "vitest",
+    "db:migrate": "node scripts/db/migrate.mjs up",
+    "db:status": "node scripts/db/migrate.mjs status",
+    "db:verify": "node scripts/db/verify.mjs",
+    "db:app-login": "node scripts/db/app-login.mjs",
+    "db:invite": "node scripts/db/invite.mjs",
+    "db:seed": "node scripts/db/migrate.mjs seed",
+    "db:local": "node scripts/db/local-server.mjs",
+    "db:types": "node scripts/db/generate-types.mjs",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build"
   },
   "dependencies": {
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "lucide-react": "1.92.0",
     "next": "16.5.1",
+    "next-auth": "5.0.0-beta.32",
+    "pg": "8.16.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "tailwind-merge": "3.7.3",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.5.17",
+    "@electric-sql/pglite-socket": "0.2.20",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "24.19.5",
+    "@types/pg": "8.15.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "embedded-postgres": "18.7.0-beta.19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=20.9.0"
   }
 }
