@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { toAppError } from "@/lib/api/handler";
 import { type CurrentUser, getCurrentUser } from "@/lib/auth/session";
+import { correctAccountOpening } from "@/lib/finance/balances";
 import { ACTIVE_LEDGER_COOKIE } from "@/lib/finance/ledger-context";
 import {
   archiveAccount,
@@ -25,6 +26,7 @@ import {
   selectLedger,
   updateAccount as updateAccountSchema,
 } from "@/lib/validation/setup";
+import { correctOpeningForm } from "@/lib/validation/transfers";
 
 /**
  * Server Actions for ledgers, accounts and categories (spec §5). Each one
@@ -130,6 +132,23 @@ export async function archiveAccountAction(_prev: SetupActionState, formData: Fo
 export async function unarchiveAccountAction(_prev: SetupActionState, formData: FormData): Promise<SetupActionState> {
   return run("Account restored.", ["/accounts"], async (user) => {
     await unarchiveAccount(user, recordVersion.parse(fields(formData)));
+  });
+}
+
+/**
+ * Audited opening balance/date correction (spec §5). The reason is stored in
+ * the audit log; balances everywhere change because they are always derived.
+ */
+export async function correctOpeningAction(_prev: SetupActionState, formData: FormData): Promise<SetupActionState> {
+  return run("Opening balance corrected. Balances are updated.", ["/accounts", "/dashboard", "/transactions"], async (user) => {
+    const input = correctOpeningForm.parse(fields(formData));
+    await correctAccountOpening(user, {
+      id: input.id,
+      version: input.version,
+      openingBalanceMinor: input.openingBalance,
+      openingDate: input.openingDate,
+      reason: input.reason,
+    });
   });
 }
 

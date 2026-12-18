@@ -10,7 +10,7 @@ import type { Transaction } from "@/types/domain";
  * One entry in a list: title (or category), date and account, signed amount
  * (+ income / - expense, spec §15), and a Void badge when voided.
  */
-export function TransactionRow({ transaction: t }: { transaction: Transaction }) {
+export function TransactionRow({ transaction: t, showDate = true }: { transaction: Transaction; /** Off inside a day group, whose header shows the date. */ showDate?: boolean }) {
   const voided = t.status === "void";
   return (
     <li>
@@ -23,7 +23,7 @@ export function TransactionRow({ transaction: t }: { transaction: Transaction })
             {t.title ?? t.categoryName}
           </p>
           <p className="truncate text-sm text-muted-foreground">
-            {formatLocalDate(t.transactionDate)} · {t.accountName}
+            {showDate ? `${formatLocalDate(t.transactionDate)} · ` : ""}{t.accountName}
             {t.title ? ` · ${t.categoryName}` : ""}
           </p>
         </div>

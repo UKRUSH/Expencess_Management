@@ -19,14 +19,16 @@ fast income/expense entry on a phone, and trustworthy reports.
 | 4 | Authentication (Auth.js) and protected routing | ✅ Complete (applied to Neon) |
 | 5 | API foundation, ledgers, accounts, categories | ✅ Complete |
 | 6 | Income and expense transactions | ✅ Complete |
-| 7 | Transfers and balance engine | Not started |
-| 8 | Dashboard, history and search | Not started |
-| 9 | Reports and CSV export | Not started |
-| 10 | Mobile/PWA, hardening, testing and launch | Not started |
+| 7 | Transfers and balance engine | ✅ Complete (applied to Neon) |
+| 8 | Dashboard, history and search | ✅ Complete (applied to Neon) |
+| 9 | Reports and CSV export | ✅ Complete (applied to Neon) |
+| 10 | Mobile/PWA, hardening, testing and launch | ✅ Complete (real phone check + owner acceptance pending) |
 
-> Sign-in, setup and recording work (Parts 4–6): choose a ledger, manage accounts and
-> categories, and record, edit and void income and expenses. Transfers, balances, dashboard totals,
-> search and reports arrive in Parts 7–9, so **do not use this for real records yet**.
+> All 10 parts are built and tested: ledgers, accounts and categories; income, expenses and
+> transfers with audit; balances, dashboard, searchable History; reports with CSV export; an
+> installable PWA with an offline notice; security headers, rate limits and encrypted backups.
+> **Before real records:** start from a clean database (D61), deploy over HTTPS, schedule backups,
+> try it on the Father's real phone, and get his acceptance ([deployment runbook](docs/runbooks/deployment.md)).
 
 ## Stack
 
@@ -84,6 +86,10 @@ npm run dev                  # http://localhost:3000
 | `npm run db:seed` | Synthetic sample data. **Dev branch only**: needs `SEED_DEV_DATABASE=yes` |
 | `npm run db:types` | Regenerate `src/types/database.ts` from the migrations |
 | `npm run check` | Typecheck, lint, all tests, build: the gate each part must pass |
+| `npm run test:e2e` | Playwright browser tests on the production build (run `npm run build` first; needs Google Chrome) |
+| `npm run db:backup` | Encrypted backup of the database in `DATABASE_OWNER_URL` (needs `BACKUP_PASSPHRASE`) |
+| `npm run db:restore-drill -- <file>` | Restore a backup into a throwaway PostgreSQL and prove it matches |
+| `npm run db:restore -- <file> --confirm` | Real restore into a new empty database (`DATABASE_RESTORE_URL`); see the runbook |
 
 ## Security model (short)
 

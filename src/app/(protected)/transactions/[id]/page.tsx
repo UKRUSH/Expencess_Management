@@ -4,16 +4,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/feedback/page-skeleton";
+import { AuditTrail } from "@/components/finance/audit-trail";
 import { Money } from "@/components/finance/money";
 import { VoidEntryButton } from "@/components/finance/void-entry-button";
 import { FormMessage } from "@/components/forms/form-message";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth/session";
-import { formatLocalDate } from "@/lib/dates";
-import { AUDIT_ACTION_LABELS, PAYMENT_METHOD_LABELS } from "@/lib/finance/audit";
+import { formatLocalDate, formatTimestamp } from "@/lib/dates";
+import { PAYMENT_METHOD_LABELS } from "@/lib/finance/audit";
 import { getLedgerContext } from "@/lib/finance/ledger-context";
 import { getTransactionDetail } from "@/lib/finance/transactions";
 import { uuid } from "@/lib/validation/common";
@@ -21,15 +22,6 @@ import { uuid } from "@/lib/validation/common";
 export const metadata: Metadata = { title: "Entry" };
 
 const NOTICES: Record<string, string> = { saved: "Saved.", updated: "Changes saved." };
-
-const timestamp = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Asia/Colombo",
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-});
 
 export default function TransactionPage({ params, searchParams }: PageProps<"/transactions/[id]">) {
   return (
@@ -99,7 +91,7 @@ async function TransactionContent({
           {voided ? (
             <p className="text-sm">
               <span className="font-semibold">Voided</span>
-              {t.voidedAt ? ` on ${timestamp.format(new Date(t.voidedAt))}` : ""}: {t.voidReason}. It no longer counts in balances or reports.
+              {t.voidedAt ? ` on ${formatTimestamp(t.voidedAt)}` : ""}: {t.voidReason}. It no longer counts in balances or reports.
             </p>
           ) : null}
           <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
@@ -119,35 +111,7 @@ async function TransactionContent({
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>History of this entry</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ol className="flex flex-col gap-4 border-l border-border pl-4">
-            {audit.map((entry) => (
-              <li key={entry.id} className="flex flex-col gap-1">
-                <p className="font-semibold">
-                  {AUDIT_ACTION_LABELS[entry.action] ?? entry.action}
-                  <span className="font-normal text-muted-foreground">
-                    {" "}by {entry.actor} · {timestamp.format(new Date(entry.createdAt))}
-                  </span>
-                </p>
-                {entry.reason ? <p className="text-sm">Reason: {entry.reason}</p> : null}
-                {entry.changes.length > 0 ? (
-                  <ul className="text-sm text-muted-foreground">
-                    {entry.changes.map((c) => (
-                      <li key={c.field}>
-                        {c.field}: {c.before} → <span className="text-foreground">{c.after}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </li>
-            ))}
-          </ol>
-        </CardContent>
-      </Card>
+      <AuditTrail title="History of this entry" entries={audit} />
 
       <Link href="/transactions" className="text-sm font-semibold text-primary-text hover:underline">
         ← Back to History

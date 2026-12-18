@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { MobileNavLinks, SidebarNavLinks } from "@/components/layout/nav-links";
-import { activeNavHref, MOBILE_NAV, SIDEBAR_NAV } from "@/lib/config/navigation";
+import { activeNavHref, MOBILE_NAV, SIDEBAR_GROUPS } from "@/lib/config/navigation";
 
 /*
  * usePathname suspends during prerender on routes with request-time params
@@ -13,7 +13,7 @@ import { activeNavHref, MOBILE_NAV, SIDEBAR_NAV } from "@/lib/config/navigation"
 export function ActiveSidebarNav() {
   const pathname = usePathname();
   return (
-    <SidebarNavLinks items={SIDEBAR_NAV} activeHref={activeNavHref(pathname, "sidebar")} />
+    <SidebarNavLinks groups={SIDEBAR_GROUPS} activeHref={activeNavHref(pathname, "sidebar")} />
   );
 }
 

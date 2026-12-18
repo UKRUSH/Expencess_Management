@@ -19,15 +19,20 @@ export function LedgerSelector({ ledgers, activeId }: { ledgers: Ledger[]; activ
   if (ledgers.length <= 1) {
     const only = ledgers[0];
     return only ? (
-      <p className="flex h-11 items-center gap-2 text-sm font-semibold">
-        <BookOpen className="size-4 text-primary-text" aria-hidden="true" />
+      <p className="flex h-11 items-center gap-2.5 rounded-xl border border-border bg-card px-3 text-sm font-semibold">
+        <span className="dash-chip dash-chip-neutral size-7" aria-hidden="true">
+          <BookOpen className="size-4" />
+        </span>
         {only.name}
       </p>
     ) : null;
   }
 
   return (
-    <div className="w-full lg:w-56">
+    <div className="relative w-full lg:w-60">
+      <span className="dash-chip dash-chip-neutral pointer-events-none absolute top-1/2 left-2 z-10 size-7 -translate-y-1/2" aria-hidden="true">
+        <BookOpen className="size-4" />
+      </span>
       <Select
         aria-label="Ledger"
         value={activeId}
@@ -39,7 +44,7 @@ export function LedgerSelector({ ledgers, activeId }: { ledgers: Ledger[]; activ
             router.refresh();
           });
         }}
-        className="font-semibold"
+        className="rounded-xl bg-card pl-11 font-semibold shadow-xs transition-colors hover:bg-accent/40"
       >
         {ledgers.map((ledger) => (
           <option key={ledger.id} value={ledger.id}>

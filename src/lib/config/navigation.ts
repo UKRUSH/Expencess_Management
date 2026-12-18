@@ -70,15 +70,19 @@ export const NAV = {
   },
 } as const satisfies Record<string, NavItem>;
 
-/** Desktop sidebar order. */
-export const SIDEBAR_NAV: readonly NavItem[] = [
-  NAV.dashboard,
-  NAV.history,
-  NAV.accounts,
-  NAV.categories,
-  NAV.reports,
-  NAV.settings,
+export interface NavGroup {
+  label: string;
+  items: readonly NavItem[];
+}
+
+/** Desktop sidebar, in labelled groups. */
+export const SIDEBAR_GROUPS: readonly NavGroup[] = [
+  { label: "Overview", items: [NAV.dashboard, NAV.history, NAV.reports] },
+  { label: "Manage", items: [NAV.accounts, NAV.categories, NAV.settings] },
 ];
+
+/** Desktop sidebar order (all groups, flattened). */
+export const SIDEBAR_NAV: readonly NavItem[] = SIDEBAR_GROUPS.flatMap((group) => group.items);
 
 /** Mobile bottom bar (exactly four items). */
 export const MOBILE_NAV: readonly NavItem[] = [

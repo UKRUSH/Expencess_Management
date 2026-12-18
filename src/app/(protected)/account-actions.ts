@@ -15,6 +15,8 @@ import { callApi, withDb } from "@/lib/db/transaction";
 export interface AccountFormState {
   error?: string | null;
   notice?: string | null;
+  /** Set after a password change: every session ended; the client then reloads to the login page. */
+  signedOut?: boolean;
   fieldErrors?: Partial<Record<"display_name" | "current_password" | "password" | "confirm", string>>;
 }
 
@@ -23,8 +25,12 @@ const field = (formData: FormData, name: string) => {
   return typeof value === "string" ? value : "";
 };
 
+/**
+ * Ends this session. The caller (SignOutForm) then does a full page load to
+ * the login page, so no private page stays in browser memory.
+ */
 export async function signOutAction(): Promise<void> {
-  await signOut({ redirectTo: "/login?notice=signed-out" });
+  await signOut({ redirect: false });
 }
 
 export async function signOutEverywhereAction(): Promise<void> {
@@ -32,7 +38,7 @@ export async function signOutEverywhereAction(): Promise<void> {
   if (user) {
     await withDb(identityOf(user), (db) => callApi(db, "sign_out_everywhere"));
   }
-  await signOut({ redirectTo: "/login?notice=signed-out-everywhere" });
+  await signOut({ redirect: false });
 }
 
 export async function updateDisplayNameAction(
@@ -88,7 +94,8 @@ export async function changePasswordAction(
   }
   if (!result.ok) return { fieldErrors: { current_password: "Your current password is not correct." } };
 
-  // Every session (including this one) is now invalid: sign in again with the new password.
-  await signOut({ redirectTo: "/login?notice=password-changed" });
-  return {};
+  // The database bumped the session version: every session, including this one, is now
+  // invalid. Signing out here would refresh the page into a plain redirect to /login and
+  // lose the notice; the form instead does a full page load to /login?notice=password-changed.
+  return { signedOut: true };
 }

@@ -1,22 +1,23 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import {
   type AccountFormState,
   changePasswordAction,
-  signOutAction,
-  signOutEverywhereAction,
   updateDisplayNameAction,
 } from "@/app/(protected)/account-actions";
 import { FieldError, FormMessage } from "@/components/forms/form-message";
 import { PasswordInput } from "@/components/forms/password-input";
 import { SubmitButton } from "@/components/forms/submit-button";
+import { SignOutForm } from "@/components/layout/sign-out-form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PASSWORD_MIN_LENGTH } from "@/lib/auth/password-policy";
+import { useField } from "@/lib/hooks/use-field";
 
 export function DisplayNameForm({ displayName }: { displayName: string }) {
   const [state, formAction] = useActionState<AccountFormState, FormData>(updateDisplayNameAction, {});
+  const name = useField(displayName);
   const error = state.fieldErrors?.display_name;
   return (
     <form action={formAction} className="flex flex-col gap-4" noValidate>
@@ -28,7 +29,7 @@ export function DisplayNameForm({ displayName }: { displayName: string }) {
           name="display_name"
           autoComplete="name"
           maxLength={80}
-          defaultValue={displayName}
+          {...name}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "display_name-error" : undefined}
         />
@@ -44,6 +45,10 @@ export function DisplayNameForm({ displayName }: { displayName: string }) {
 export function ChangePasswordForm({ email }: { email: string }) {
   const [state, formAction] = useActionState<AccountFormState, FormData>(changePasswordAction, {});
   const errors = state.fieldErrors ?? {};
+  useEffect(() => {
+    // All sessions ended: full page load to the login page (clears in-memory state).
+    if (state.signedOut) window.location.replace("/login?notice=password-changed");
+  }, [state.signedOut]);
   return (
     <form action={formAction} className="flex flex-col gap-4" noValidate>
       <FormMessage error={state.error} />
@@ -95,16 +100,16 @@ export function ChangePasswordForm({ email }: { email: string }) {
 export function SignOutButtons() {
   return (
     <div className="flex flex-col gap-3 sm:flex-row">
-      <form action={signOutAction}>
+      <SignOutForm>
         <SubmitButton variant="outline" pendingLabel="Signing out…">
           Sign out
         </SubmitButton>
-      </form>
-      <form action={signOutEverywhereAction}>
+      </SignOutForm>
+      <SignOutForm everywhere>
         <SubmitButton variant="ghost" pendingLabel="Signing out…">
           Sign out on all devices
         </SubmitButton>
-      </form>
+      </SignOutForm>
     </div>
   );
 }

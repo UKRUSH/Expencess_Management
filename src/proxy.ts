@@ -7,10 +7,13 @@ import { NextResponse, type NextRequest } from "next/server";
  * page/action/route, and in the database (RLS + session version).
  */
 
-const PUBLIC_PATHS = ["/login", "/forgot-password", "/reset-password", "/accept-invite", "/offline"];
+const PUBLIC_PATHS = ["/login", "/forgot-password", "/reset-password", "/accept-invite"];
+/** Public PWA files (spec §8): needed before sign-in (install, offline page). They hold no private data. */
+const PUBLIC_FILES = ["/sw.js", "/manifest.webmanifest", "/offline.html"];
 const SESSION_COOKIE = /^(__Secure-)?authjs\.session-token(\.\d+)?$/;
 
 function isPublic(pathname: string): boolean {
+  if (PUBLIC_FILES.includes(pathname) || pathname.startsWith("/icons/")) return true;
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 

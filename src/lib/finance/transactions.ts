@@ -22,7 +22,7 @@ import type {
  * database transaction, so the caller sees exactly what was committed.
  */
 
-interface TransactionRow {
+export interface TransactionRow {
   id: string;
   ledger_id: string;
   account_id: string;
@@ -44,7 +44,7 @@ interface TransactionRow {
   version: number;
 }
 
-const SELECT_TRANSACTION = `
+export const SELECT_TRANSACTION_SQL = `
   select t.id, t.ledger_id, t.account_id, a.name as account_name, t.category_id,
          t.category_name_snapshot, t.type, t.amount_minor,
          to_char(t.transaction_date, 'YYYY-MM-DD') as transaction_date,
@@ -53,7 +53,7 @@ const SELECT_TRANSACTION = `
     from public.transactions t
     join public.accounts a on a.id = t.account_id`;
 
-const toTransaction = (row: TransactionRow): Transaction => ({
+export const toTransaction = (row: TransactionRow): Transaction => ({
   id: row.id,
   ledgerId: row.ledger_id,
   accountId: row.account_id,
@@ -76,7 +76,7 @@ const toTransaction = (row: TransactionRow): Transaction => ({
 });
 
 async function readTransaction(db: Db, id: string): Promise<Transaction | null> {
-  const rows = await db.query<TransactionRow>(`${SELECT_TRANSACTION} where t.id = $1`, [id]);
+  const rows = await db.query<TransactionRow>(`${SELECT_TRANSACTION_SQL} where t.id = $1`, [id]);
   return rows[0] ? toTransaction(rows[0]) : null;
 }
 
@@ -153,7 +153,7 @@ export async function getEntryFormData(
 export async function listRecentTransactions(user: CurrentUser, ledgerId: string, limit = 20): Promise<Transaction[]> {
   const rows = await withDb(identityOf(user), (db) =>
     db.query<TransactionRow>(
-      `${SELECT_TRANSACTION} where t.ledger_id = $1
+      `${SELECT_TRANSACTION_SQL} where t.ledger_id = $1
         order by t.transaction_date desc, t.created_at desc, t.id desc limit $2`,
       [ledgerId, Math.min(Math.max(limit, 1), 100)],
     ),

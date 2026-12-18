@@ -21,10 +21,15 @@ interface DialogProps {
 export function Dialog({ open, onClose, title, description, children, className }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const opener = useRef<Element | null>(null);
+  // The latest `open` prop. A close the parent asked for (open -> false) must
+  // not call onClose: the parent may already be opening another dialog in
+  // its place (e.g. Edit -> Correct opening), which onClose would cancel.
+  const wantOpen = useRef(open);
   const titleId = useId();
   const descriptionId = useId();
 
   useEffect(() => {
+    wantOpen.current = open;
     const dialog = ref.current;
     if (!dialog) return;
     if (open && !dialog.open) {
@@ -39,8 +44,9 @@ export function Dialog({ open, onClose, title, description, children, className 
     const dialog = ref.current;
     if (!dialog) return;
     const handleClose = () => {
-      if (opener.current instanceof HTMLElement) opener.current.focus();
-      onClose();
+      if (opener.current instanceof HTMLElement && opener.current.isConnected) opener.current.focus();
+      // Only a user-initiated close (Escape, the close button) reports back.
+      if (wantOpen.current) onClose();
     };
     dialog.addEventListener("close", handleClose);
     return () => dialog.removeEventListener("close", handleClose);

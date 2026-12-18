@@ -158,3 +158,17 @@ export function formatLocalDate(date: LocalDate): string {
   const { year, month, day } = parts(date);
   return `${day} ${MONTHS_SHORT[month - 1]} ${year}`;
 }
+
+const TIMESTAMP = new Intl.DateTimeFormat("en-GB", {
+  timeZone: APP_TIMEZONE,
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+/** An instant (ISO string) shown in Asia/Colombo time, e.g. "15 Dec 2026, 14:05". */
+export function formatTimestamp(iso: string): string {
+  return TIMESTAMP.format(new Date(iso));
+}

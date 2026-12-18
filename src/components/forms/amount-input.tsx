@@ -37,7 +37,7 @@ export function AmountInput({
   return (
     <div className="flex flex-col gap-2">
       <div className="relative">
-        <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-sm font-semibold text-muted-foreground">
+        <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-sm font-semibold text-foreground">
           {CURRENCY_CODE}
         </span>
         <Input

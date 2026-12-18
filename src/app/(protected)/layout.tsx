@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import { PageSkeleton } from "@/components/feedback/page-skeleton";
 import { AppShell } from "@/components/layout/app-shell";
 import { LedgerSelector } from "@/components/layout/ledger-selector";
+import { SidebarProfile } from "@/components/layout/sidebar-profile";
 import { UserMenu } from "@/components/layout/user-menu";
 import { getCurrentUser, requireUser } from "@/lib/auth/session";
 import { getLedgerContext } from "@/lib/finance/ledger-context";
@@ -22,8 +23,13 @@ export default function ProtectedLayout({ children }: { children: ReactNode }) {
           <AccountMenu />
         </Suspense>
       }
+      profileSlot={
+        <Suspense fallback={<div className="h-13" aria-hidden="true" />}>
+          <SidebarProfile />
+        </Suspense>
+      }
       ledgerSlot={
-        <Suspense fallback={<div className="h-11 lg:w-56" aria-hidden="true" />}>
+        <Suspense fallback={<div className="h-11 lg:w-60" aria-hidden="true" />}>
           <ActiveLedger />
         </Suspense>
       }

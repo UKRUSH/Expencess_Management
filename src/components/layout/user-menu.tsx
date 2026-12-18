@@ -3,7 +3,7 @@
 import { LogOut, Settings } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { signOutAction } from "@/app/(protected)/account-actions";
+import { SignOutForm } from "@/components/layout/sign-out-form";
 
 /** Top-bar profile menu: name, Settings, Sign out (spec §3.2). */
 export function UserMenu({ displayName, email }: { displayName: string; email: string }) {
@@ -41,37 +41,45 @@ export function UserMenu({ displayName, email }: { displayName: string; email: s
         aria-expanded={open}
         aria-controls={menuId}
         aria-label={`Account menu for ${displayName}`}
-        className="flex size-11 items-center justify-center rounded-full bg-accent font-semibold text-primary-text hover:bg-accent/80"
+        className="flex size-11 items-center justify-center rounded-full transition-transform hover:scale-105 aria-expanded:scale-105"
       >
-        {initial}
+        <span className="avatar-ring grid size-9 place-items-center rounded-full text-sm font-bold" aria-hidden="true">
+          {initial}
+        </span>
       </button>
       {open ? (
         <div
           id={menuId}
-          className="absolute right-0 z-50 mt-2 w-64 rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-md"
+          className="menu-pop absolute right-0 z-50 mt-2 w-72 origin-top-right overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-lg"
         >
-          <div className="px-3 py-2">
-            <p className="truncate font-semibold">{displayName}</p>
-            <p className="truncate text-sm text-muted-foreground">{email}</p>
+          <div className="flex items-center gap-3 border-b border-border bg-muted/40 px-4 py-3">
+            <span className="avatar-ring grid size-10 shrink-0 place-items-center rounded-full font-bold" aria-hidden="true">
+              {initial}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate font-semibold">{displayName}</p>
+              <p className="truncate text-sm text-muted-foreground">{email}</p>
+            </div>
           </div>
-          <div className="my-1 border-t border-border" />
-          <Link
-            href="/settings"
-            onClick={() => setOpen(false)}
-            className="flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium hover:bg-accent"
-          >
-            <Settings className="size-5" aria-hidden="true" />
-            Settings
-          </Link>
-          <form action={signOutAction}>
-            <button
-              type="submit"
-              className="flex h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-medium hover:bg-accent"
+          <div className="flex flex-col p-2">
+            <Link
+              href="/settings"
+              onClick={() => setOpen(false)}
+              className="flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors hover:bg-accent"
             >
-              <LogOut className="size-5" aria-hidden="true" />
-              Sign out
-            </button>
-          </form>
+              <Settings className="size-5 text-muted-foreground" aria-hidden="true" />
+              Settings
+            </Link>
+            <SignOutForm>
+              <button
+                type="submit"
+                className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-destructive-text transition-colors hover:bg-destructive-text/10"
+              >
+                <LogOut className="size-5" aria-hidden="true" />
+                Sign out
+              </button>
+            </SignOutForm>
+          </div>
         </div>
       ) : null}
     </div>

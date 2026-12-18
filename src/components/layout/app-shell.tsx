@@ -12,10 +12,12 @@ export function AppShell({
   children,
   accountSlot,
   ledgerSlot,
+  profileSlot,
 }: {
   children: ReactNode;
   accountSlot?: ReactNode;
   ledgerSlot?: ReactNode;
+  profileSlot?: ReactNode;
 }) {
   return (
     <div className="flex min-h-dvh">
@@ -25,7 +27,7 @@ export function AppShell({
       >
         Skip to main content
       </a>
-      <AppSidebar />
+      <AppSidebar profileSlot={profileSlot} />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar accountSlot={accountSlot} ledgerSlot={ledgerSlot} />
         <main

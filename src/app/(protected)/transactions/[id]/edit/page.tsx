@@ -45,7 +45,7 @@ async function EditContent({ params }: { params: PageProps<"/transactions/[id]/e
   // Keep the entry's current account/category selectable even if archived since (spec §15).
   const data = await getEntryFormData(user, t.ledgerId, t.type, { accountId: t.accountId, categoryId: t.categoryId });
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-5">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
       <PageHeader
         title={`Edit ${t.type === "income" ? "income" : "expense"}`}
         description={`${ledger?.name ?? ""} ledger · the type can't change; void and re-enter instead`}

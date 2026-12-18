@@ -39,7 +39,11 @@ export async function startEmbeddedPostgres() {
     port,
     user: "postgres",
     password,
-    persistent: false,
+    // We delete the folder ourselves in stop(): the library's own delete has no
+    // retry and fails on Windows while files are still briefly locked (EBUSY).
+    persistent: true,
+    // UTF-8 like Neon. Without this, initdb on Windows picks the system code page (WIN1252).
+    initdbFlags: ["--encoding=UTF8", "--locale=C"],
     onLog: () => undefined,
     onError: () => undefined,
   });

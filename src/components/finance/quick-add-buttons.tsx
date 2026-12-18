@@ -1,8 +1,8 @@
-import { Minus, Plus } from "lucide-react";
+import { ArrowLeftRight, Minus, Plus } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 
-/** "Add income" / "Add expense", kept near the top of key screens (spec §3.2). */
+/** "Add income" / "Add expense" / "Transfer", kept near the top of key screens (spec §3.2). */
 export function QuickAddButtons() {
   return (
     <div className="grid grid-cols-2 gap-3 sm:flex">
@@ -13,6 +13,10 @@ export function QuickAddButtons() {
       <Link href="/transactions/new?type=expense" className={buttonVariants({ size: "lg", variant: "secondary" })}>
         <Minus aria-hidden="true" />
         Add expense
+      </Link>
+      <Link href="/transfers/new" className={`${buttonVariants({ size: "lg", variant: "outline" })} col-span-2 sm:col-span-1`}>
+        <ArrowLeftRight aria-hidden="true" />
+        Transfer
       </Link>
     </div>
   );

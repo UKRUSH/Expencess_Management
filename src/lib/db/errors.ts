@@ -110,7 +110,7 @@ export function classifyDbError(error: unknown): AppError {
       return {
         kind: "rate_limited",
         status: 429,
-        message: "Too many attempts. Please wait a few minutes and try again.",
+        message: ownMessage ?? "Too many attempts. Please wait a few minutes and try again.",
         retryAfterSeconds: Number.isFinite(seconds) && seconds > 0 ? seconds : undefined,
       };
     }

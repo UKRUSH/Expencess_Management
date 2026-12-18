@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Open_Sans } from "next/font/google";
+import { PwaClient } from "@/components/pwa/pwa-client";
 import { APP_DESCRIPTION, APP_NAME } from "@/lib/config/app";
 import { preferenceInitScript } from "@/lib/theme/preferences";
 import "./globals.css";
@@ -16,6 +17,9 @@ export const metadata: Metadata = {
   title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
   description: APP_DESCRIPTION,
   applicationName: APP_NAME,
+  // iOS home-screen app (spec §8): standalone, with the app's own status bar.
+  appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "default" },
+  formatDetection: { telephone: false },
   // Private financial application: keep every page out of search engines.
   robots: { index: false, follow: false },
 };
@@ -39,7 +43,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: preferenceInitScript }} />
       </head>
-      <body className="min-h-dvh">{children}</body>
+      <body className="min-h-dvh">
+        <PwaClient />
+        {children}
+      </body>
     </html>
   );
 }

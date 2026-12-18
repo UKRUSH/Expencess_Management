@@ -1,8 +1,8 @@
 import { ChevronRight, LogOut } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { signOutAction } from "@/app/(protected)/account-actions";
 import { PageHeader } from "@/components/layout/page-header";
+import { SignOutForm } from "@/components/layout/sign-out-form";
 import { ThemeSelector } from "@/components/layout/theme-toggle";
 import { Card, CardContent } from "@/components/ui/card";
 import { MORE_NAV } from "@/lib/config/navigation";
@@ -39,7 +39,7 @@ export default function MorePage() {
         </CardContent>
       </Card>
       <Card>
-        <form action={signOutAction}>
+        <SignOutForm>
           <button
             type="submit"
             className="flex min-h-16 w-full items-center gap-4 rounded-xl px-5 py-3 text-left font-semibold transition-colors hover:bg-accent"
@@ -47,7 +47,7 @@ export default function MorePage() {
             <LogOut className="size-6 shrink-0 text-destructive-text" aria-hidden="true" />
             Sign out
           </button>
-        </form>
+        </SignOutForm>
       </Card>
     </>
   );

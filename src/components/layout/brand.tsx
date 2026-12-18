@@ -7,21 +7,25 @@ import { cn } from "@/lib/utils";
 export function Brand({
   className,
   collapsible = false,
+  tagline,
 }: {
   className?: string;
   /** Hide the wordmark when the desktop sidebar is collapsed. */
   collapsible?: boolean;
+  /** Optional small line under the name. */
+  tagline?: string;
 }) {
   return (
     <Link
       href="/dashboard"
-      className={cn("flex items-center gap-2.5 rounded-full font-semibold", className)}
+      className={cn("flex items-center gap-2.5 rounded-xl font-semibold", className)}
     >
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-solid text-primary-solid-foreground">
+      <span className="brand-tile flex size-9 shrink-0 items-center justify-center rounded-xl text-white shadow-sm">
         <BookOpen className="size-5" aria-hidden="true" />
       </span>
-      <span className={cn("text-base", collapsible && "sidebar-collapsed:sr-only")}>
-        {APP_NAME}
+      <span className={cn("flex min-w-0 flex-col leading-tight", collapsible && "sidebar-collapsed:sr-only")}>
+        <span className="text-base tracking-tight">{APP_NAME}</span>
+        {tagline ? <span className="text-xs font-normal text-muted-foreground">{tagline}</span> : null}
       </span>
     </Link>
   );
