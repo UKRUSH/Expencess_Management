@@ -411,7 +411,7 @@ Base path `/api/v1`. All finance endpoints require verified identity, authorized
 | GET/POST `/categories` | List/create category. |
 | PATCH `/categories/:id` | Rename/archive. |
 | GET `/reports?ledgerId=&kind=&from=&to=` | Server-computed report. |
-| GET `/exports?ledgerId=&format=csv&...` | Authorized filtered CSV. |
+| GET `/exports?ledgerId=&format=csv\|pdf&...` | Authorized filtered CSV; printable PDF for reports (D93). |
 | POST `/receipts` | P1 authenticated upload/registration workflow. |
 | GET/DELETE `/receipts/:id` | P1 short-lived authorized access or removal per retention rules. |
 | GET/PATCH `/profile` | Read/update own preferences. |
@@ -1257,7 +1257,7 @@ The P0 MVP (§17 phases 1–4) is split into ten parts. Each part is small enoug
    - **History page:** a "Download CSV of these results" link with exactly the on-screen filters.
 5. **API:**
    - `GET /api/v1/reports?ledgerId=&kind=&range=|from=&to=&accountId=&year=`: 404 for a hidden ledger or another ledger's account; 422 for an invalid period, future year or missing account.
-   - `GET /api/v1/exports?ledgerId=&format=csv&kind=history|monthly|category|account|annual&…`: `text/csv`, `Content-Disposition: attachment`, `no-store`, `nosniff`; 404 / 422 as above.
+   - `GET /api/v1/exports?ledgerId=&format=csv|pdf&kind=history|monthly|category|account|annual&…` (`pdf` for report kinds only, D93): `text/csv` or `application/pdf`, `Content-Disposition: attachment`, `no-store`, `nosniff`; 404 / 422 as above.
 
 **Exit criteria and verification record**
 

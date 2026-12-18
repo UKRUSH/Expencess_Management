@@ -1,3 +1,4 @@
+import { BookOpen } from "lucide-react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -18,7 +19,12 @@ const NOTICES: Record<string, string> = {
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <AuthCard title="Sign in" description="Clergy Ledger is private. Accounts are created by invitation.">
+    <AuthCard
+      title="Sign in"
+      description="Welcome back. Sign in to open your ledgers."
+      icon={BookOpen}
+      footer={<>Clergy Ledger is private. Accounts are created by invitation from your administrator.</>}
+    >
       <Suspense fallback={<AuthFormSkeleton />}>
         <LoginContent searchParams={searchParams} />
       </Suspense>

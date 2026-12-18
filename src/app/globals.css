@@ -468,3 +468,103 @@
     border-bottom: 0;
   }
 }
+
+/*
+ * Signed-out screens (login, forgot/reset password, accept invite). Kept quiet:
+ * - Hero panel (wide screens only): the dashboard's brand gradient with one soft
+ *   light. White text is >= 5.8:1 on its lightest stop, as for .dash-hero.
+ * - Card: plain surface, hairline border, a soft shadow.
+ * - Fields: a leading icon that turns brand blue while the field has focus.
+ * - Motion: one short rise-in; off with reduced motion.
+ */
+:root {
+  --auth-surface: var(--background);
+}
+.dark {
+  --auth-surface: var(--card);
+}
+
+@layer components {
+  .auth-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: #ffffff;
+    background: linear-gradient(160deg, var(--hero-from), var(--hero-to));
+  }
+  .auth-hero::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    right: -12rem;
+    bottom: -14rem;
+    width: 36rem;
+    height: 36rem;
+    border-radius: 9999px;
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0.12), transparent);
+    pointer-events: none;
+  }
+
+  .auth-card {
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.04),
+      0 16px 40px -24px rgb(15 23 42 / 0.18);
+  }
+  .dark .auth-card {
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.4),
+      0 16px 40px -24px rgb(0 0 0 / 0.8);
+  }
+
+  .auth-field input {
+    transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+  }
+  .auth-field input:focus {
+    border-color: var(--focus-ring);
+    background: var(--auth-surface);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary-solid) 14%, transparent);
+  }
+  /* The input has its own ring above; drop the doubled outline on mouse focus only. */
+  .auth-field input:focus:not(:focus-visible) {
+    outline: none;
+  }
+  .auth-field-icon {
+    position: absolute;
+    top: 50%;
+    left: 0.95rem;
+    z-index: 1;
+    width: 1.15rem;
+    height: 1.15rem;
+    transform: translateY(-50%);
+    color: var(--muted-foreground);
+    pointer-events: none;
+    transition: color 140ms ease;
+  }
+  .auth-field:focus-within .auth-field-icon {
+    color: var(--primary-text);
+  }
+
+  .auth-submit {
+    transition: background-color 140ms ease, transform 120ms ease;
+  }
+  .auth-submit:active {
+    transform: scale(0.98);
+  }
+
+  .auth-rise {
+    animation: dash-rise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .auth-message {
+    animation: menu-pop 200ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .auth-rise,
+    .auth-message {
+      animation: none;
+    }
+    .auth-submit:active {
+      transform: none;
+    }
+  }
+}

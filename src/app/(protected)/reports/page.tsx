@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowUpRight, CalendarDays, CalendarRange, Download, Landmark, type LucideIcon, PieChart, ReceiptText, Scale, Wallet } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, CalendarDays, CalendarRange, Download, FileText, Landmark, type LucideIcon, PieChart, ReceiptText, Scale, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -68,7 +68,7 @@ async function ReportsContent({ searchParams }: { searchParams: PageProps<"/repo
   const year = Number.isInteger(requestedYear) && requestedYear >= firstYear && requestedYear <= currentYear ? requestedYear : currentYear;
 
   const keep = { kind, accountId: kind === "account" ? accountId : undefined };
-  const exportParams = new URLSearchParams({ ledgerId: active.id, kind, format: "csv" });
+  const exportParams = new URLSearchParams({ ledgerId: active.id, kind });
   if (kind === "annual") exportParams.set("year", String(year));
   else {
     exportParams.set("from", period.from);
@@ -151,7 +151,7 @@ async function ReportsContent({ searchParams }: { searchParams: PageProps<"/repo
           icon={KIND_INFO[kind].icon}
           subtitle={`${active.name} ledger · LKR · ${report.kind === "annual" ? `Year ${report.year}` : report.kind === "account" ? `${report.account.name} · ${formatLocalDate(report.period.from)} – ${formatLocalDate(report.period.to)}` : `${formatLocalDate(report.period.from)} – ${formatLocalDate(report.period.to)}`}`}
           generatedAt={report.generatedAt}
-          csvHref={`/api/v1/exports?${exportParams.toString()}`}
+          exportHref={(format) => `/api/v1/exports?${new URLSearchParams([...exportParams, ["format", format]]).toString()}`}
         />
       ) : null}
       {report?.kind === "monthly" ? <Monthly report={report} /> : null}
@@ -214,8 +214,8 @@ function Figure({ label, value, note, href, icon: Icon = Wallet, tone = "neutral
   return href ? <Link href={href} className="rounded-xl">{body}</Link> : body;
 }
 
-function ReportHeader({ title, icon: Icon, subtitle, generatedAt, csvHref }: {
-  title: string; icon: LucideIcon; subtitle: string; generatedAt: string; csvHref: string;
+function ReportHeader({ title, icon: Icon, subtitle, generatedAt, exportHref }: {
+  title: string; icon: LucideIcon; subtitle: string; generatedAt: string; exportHref: (format: "csv" | "pdf") => string;
 }) {
   return (
     <section aria-label="About this report" className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
@@ -229,10 +229,16 @@ function ReportHeader({ title, icon: Icon, subtitle, generatedAt, csvHref }: {
           </p>
         </div>
       </div>
-      <a href={csvHref} download className={cn(buttonVariants({ variant: "outline" }), "shrink-0")}>
-        <Download aria-hidden="true" />
-        Download CSV
-      </a>
+      <div className="flex shrink-0 flex-wrap gap-2" role="group" aria-label="Download this report">
+        <a href={exportHref("pdf")} download className={cn(buttonVariants({ variant: "default" }), "flex-1 sm:flex-none")}>
+          <FileText aria-hidden="true" />
+          Download PDF
+        </a>
+        <a href={exportHref("csv")} download className={cn(buttonVariants({ variant: "outline" }), "flex-1 sm:flex-none")}>
+          <Download aria-hidden="true" />
+          Download CSV
+        </a>
+      </div>
     </section>
   );
 }

@@ -5,6 +5,7 @@ import { NO_STORE } from "@/lib/api/respond";
 import { formatLocalDate } from "@/lib/dates";
 import { type CsvFile, historyCsv, reportCsv } from "@/lib/finance/exports";
 import { ExportTooLargeError } from "@/lib/finance/history";
+import { reportPdf } from "@/lib/finance/report-pdf";
 import { ReportNotFoundError, runReport } from "@/lib/finance/reports";
 import { listAccounts, listCategories, listLedgers } from "@/lib/finance/setup";
 import { formatMoney } from "@/lib/money";
@@ -12,7 +13,7 @@ import { type HistoryFilters, historyApiQuery } from "@/lib/validation/history";
 import { reportQuery } from "@/lib/validation/reports";
 
 const exportQuery = z.object({
-  format: z.literal("csv", { message: "Only format=csv is supported." }),
+  format: z.enum(["csv", "pdf"], { message: "format must be csv or pdf." }),
   kind: z.enum(["history", "monthly", "category", "account", "annual"]).default("history"),
 });
 
@@ -32,22 +33,39 @@ async function describe(filters: HistoryFilters, names: { accounts: Map<string, 
 }
 
 /**
- * GET /api/v1/exports?ledgerId=&format=csv&kind=history|monthly|category|account|annual&...
+ * GET /api/v1/exports?ledgerId=&format=csv|pdf&kind=history|monthly|category|account|annual&...
  *   history: the same filters as GET /api/v1/transactions (amounts as minor strings)
  *   reports: the same parameters as GET /api/v1/reports
- * A downloadable CSV of the ENTIRE filtered dataset (never just a page), with
- * a metadata header, exact numeric amounts and formula-injection-safe text
- * (spec §6, §14). At most 20,000 records (422 above that). Never cached.
+ * format=csv: a downloadable CSV of the ENTIRE filtered dataset (never just a
+ * page), with a metadata header, exact numeric amounts and formula-injection-
+ * safe text (spec §6, §14). At most 20,000 records (422 above that).
+ * format=pdf: a printable A4 PDF of a report (not history), with the same
+ * figures as the CSV. Never cached.
  */
 export const GET = apiRoute(async ({ request, user }) => {
   await enforceRateLimit(user, "export");
   const raw = Object.fromEntries(new URL(request.url).searchParams);
-  const { kind } = exportQuery.parse(raw);
+  const { kind, format } = exportQuery.parse(raw);
+  if (format === "pdf" && kind === "history") {
+    throw new UserFacingError({ kind: "validation", status: 422, message: "PDF is available for reports. Use format=csv for history." });
+  }
   const ledgers = (await listLedgers(user)).map((l) => ({ id: l.id, name: l.name }));
   const notFound = () => new UserFacingError({ kind: "not_found", status: 404, message: "Not found." });
 
   let file: CsvFile;
   try {
+    if (format === "pdf") {
+      const { filename, pdf } = await reportPdf(await runReport(user, ledgers, reportQuery.parse({ ...raw, kind })));
+      return new Response(pdf as BodyInit, {
+        status: 200,
+        headers: {
+          ...NO_STORE,
+          "Content-Type": "application/pdf",
+          "Content-Disposition": `attachment; filename="${filename}"`,
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
+    }
     if (kind === "history") {
       const { ledgerId, filters } = historyApiQuery.parse(raw);
       const ledger = ledgers.find((l) => l.id === ledgerId);
